@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Build/RevitVersions.props" />
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms Condition="'$(TargetFramework)'!='net48'">true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <OutputPath>bin/x64/$(Configuration)/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="RevitAPI;RevitAPIUI">
+      <HintPath>$(MSBuildProjectDirectory)/../Libs/$(RevitYear)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <Content Include="UI/Web/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="UI/Icons/mcp.png" LogicalName="RevitMCP.Icons.mcp.png" />
+  </ItemGroup>
+  <Import Project="Build/DeployRevitAddin.targets" />
+</Project>

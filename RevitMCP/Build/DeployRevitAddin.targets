@@ -1,0 +1,35 @@
+<Project>
+  <Import Project="../../Shared/DebugDeployment.props" />
+  <PropertyGroup>
+    <DeployScope Condition="'$(DeployScope)' == ''">CurrentUser</DeployScope>
+    <HostAddinsRoot Condition="'$(DeployScope)' == 'CurrentUser'">$(AppData)\Autodesk\Revit\Addins</HostAddinsRoot>
+    <HostAddinsRoot Condition="'$(DeployScope)' == 'AllUsers'">$(ProgramData)\Autodesk\Revit\Addins</HostAddinsRoot>
+    <HostAddinsRoot Condition="'$(DeployScope)' == 'AllUsers' and '$(RevitYear)' == '2027'">$(ProgramW6432)\Autodesk\Revit\Addins</HostAddinsRoot>
+    <DeployDir>$(HostAddinsRoot)\$(RevitYear)</DeployDir>
+    <PayloadDir>$(DeployDir)\RevitMCP</PayloadDir>
+    <PayloadDir Condition="'$(DeployDebugFiles)' == 'true'">$(DebugDeployRoot)\addins\$(RevitYear)</PayloadDir>
+  </PropertyGroup>
+  <Target Name="ValidateRevitBuild" BeforeTargets="PrepareForBuild">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(Configuration)', '^(Debug|Release)(-Revit(2019|202[0-7]))?$')) Or '$(TargetFramework)' != '$(HostFramework)'" Text="Invalid Revit build configuration or framework." />
+    <Error Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'Release' And !$(Configuration.EndsWith('$(RevitYear)'))" Text="Revit year conflicts with configuration." />
+    <ItemGroup>
+      <Api Include="$(MSBuildProjectDirectory)/../Libs/$(RevitYear)/RevitAPI.dll;$(MSBuildProjectDirectory)/../Libs/$(RevitYear)/RevitAPIUI.dll" />
+    </ItemGroup>
+    <GetAssemblyIdentity AssemblyFiles="@(Api)">
+      <Output TaskParameter="Assemblies" ItemName="ApiIdentity" />
+    </GetAssemblyIdentity>
+    <Error Condition="!$([System.String]::Copy('%(ApiIdentity.Version)').StartsWith('$(RevitYear.Substring(2)).'))" Text="API version %(ApiIdentity.Version) does not match Revit $(RevitYear)." />
+  </Target>
+  <Target Name="DeployRevitAddin" AfterTargets="Build" Condition="'$(SkipAddinDeploy)' != 'true' And '$(DesignTimeBuild)' != 'true' And '$(CI)' != 'true' And '$(ContinuousIntegrationBuild)' != 'true' And '$(Configuration)' != 'Debug' And '$(Configuration)' != 'Release'">
+    <Error Condition="'$(HostAddinsRoot)' == '' Or ('$(DeployScope)' != 'CurrentUser' And '$(DeployScope)' != 'AllUsers')" Text="Invalid Revit deployment scope." />
+    <Error Condition="'$(DeployDebugFiles)' == 'true' And '$(DebugDeployRoot)' == ''" Text="Cannot locate Documents. Set DebugDeployRoot to an absolute directory." />
+    <Message Importance="high" Text="Revit $(RevitYear) $(TargetFramework) $(DeployScope) $(TargetDir) to $(PayloadDir), manifest in $(DeployDir)" />
+    <ItemGroup>
+      <Payload Include="$(TargetDir)**\*" Exclude="$(TargetDir)RevitAPI*.dll;$(TargetDir)RevitMCP.Gateway*;$(TargetDir)runtimes\win-x86\**;$(TargetDir)runtimes\win-arm64\**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Payload)" DestinationFiles="@(Payload->'$(PayloadDir)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\RevitMCP.addin" DestinationFolder="$(IntermediateOutputPath)" />
+    <XmlPoke Condition="'$(DeployDebugFiles)' == 'true'" XmlInputPath="$(IntermediateOutputPath)RevitMCP.addin" Query="/RevitAddIns/AddIn/Assembly" Value="$(PayloadDir)\$(TargetFileName)" />
+    <Copy SourceFiles="$(IntermediateOutputPath)RevitMCP.addin" DestinationFolder="$(DeployDir)" />
+  </Target>
+</Project>

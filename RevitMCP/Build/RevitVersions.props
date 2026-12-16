@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <Configurations>Debug-Revit2019;Release-Revit2019;Debug-Revit2020;Release-Revit2020;Debug-Revit2021;Release-Revit2021;Debug-Revit2022;Release-Revit2022;Debug-Revit2023;Release-Revit2023;Debug-Revit2024;Release-Revit2024;Debug-Revit2025;Release-Revit2025;Debug-Revit2026;Release-Revit2026;Debug-Revit2027;Release-Revit2027</Configurations>
+    <RevitYear Condition="$(Configuration.Contains('-Revit'))">$([System.Text.RegularExpressions.Regex]::Match('$(Configuration)', '[0-9]{4}$').Value)</RevitYear>
+    <RevitYear Condition="'$(RevitYear)'==''">2025</RevitYear>
+    <HostFramework>net48</HostFramework>
+    <HostFramework Condition="'$(RevitYear)'=='2025' Or '$(RevitYear)'=='2026'">net8.0-windows</HostFramework>
+    <HostFramework Condition="'$(RevitYear)'=='2027'">net10.0-windows</HostFramework>
+    <TargetFramework>$(HostFramework)</TargetFramework>
+    <DefineConstants>$(DefineConstants);REVIT$(RevitYear)</DefineConstants>
+    <DefineConstants Condition="$(Configuration.StartsWith('Debug'))">$(DefineConstants);DEBUG;TRACE</DefineConstants>
+    <Optimize>$(Configuration.StartsWith('Release'))</Optimize>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+</Project>

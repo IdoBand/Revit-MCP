@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs;../RevitMCP/Server/*.cs;../RevitMCP/Tools/*.cs;../RevitMCP/CodeExecution/*.cs;../RevitMCP/Execution/*.cs" />
+    <ProjectReference Include="../RevitMCP.Gateway/RevitMCP.Gateway.csproj" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+  </ItemGroup>
+</Project>
+

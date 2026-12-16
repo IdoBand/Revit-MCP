@@ -1,0 +1,9 @@
+Libs/
+.build/
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.log
+dist/
