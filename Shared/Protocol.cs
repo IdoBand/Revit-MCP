@@ -64,7 +64,7 @@ internal static class Protocol
     public static string ToolResult(JToken id, object value, bool isError = false) =>
         Reply(id, new { content = new[] { new { type = "text", text = Json(value) } }, isError });
 
-    public static object Initialize(string name, JObject args, bool listChanged = false)
+    public static object Initialize(string name, JObject args, bool listChanged = false, string instructions = null)
     {
         var version = args.Value<string>("protocolVersion");
         return new
@@ -73,7 +73,7 @@ internal static class Protocol
                 ? version : "2025-11-25",
             capabilities = new { tools = new { listChanged } },
             serverInfo = new { name, version = "1.0.0" },
-            instructions = "Select a live Revit session before running tools. Only run trusted C#."
+            instructions = instructions ?? "Select a live Revit session before running tools. Only run trusted C#."
         };
     }
 

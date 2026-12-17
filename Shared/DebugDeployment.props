@@ -1,7 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <DocumentsPath Condition="'$(UserProfile)' != ''">$(UserProfile)\Documents</DocumentsPath>
-    <DebugDeployRoot Condition="'$(DebugDeployRoot)' == '' And '$(DocumentsPath)' != ''">$(DocumentsPath)\Revit-MCP</DebugDeployRoot>
-    <DeployDebugFiles Condition="$(Configuration.StartsWith('Debug')) And '$(DeployScope)' != 'AllUsers' And '$(SkipAddinDeploy)' != 'true' And '$(DesignTimeBuild)' != 'true' And '$(CI)' != 'true' And '$(ContinuousIntegrationBuild)' != 'true'">true</DeployDebugFiles>
-  </PropertyGroup>
-</Project>

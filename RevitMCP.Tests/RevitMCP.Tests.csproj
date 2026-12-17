@@ -6,7 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/*.cs;../RevitMCP/Server/*.cs;../RevitMCP/Tools/*.cs;../RevitMCP/CodeExecution/*.cs;../RevitMCP/Execution/*.cs" />
-    <ProjectReference Include="../RevitMCP.Gateway/RevitMCP.Gateway.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../RevitMCP.Gateway/RevitMCP.Gateway.csproj" ReferenceOutputAssembly="false">
+      <AdditionalProperties Condition="'$(BuildingSolutionFile)' != 'true'">SkipAddinDeploy=true</AdditionalProperties>
+    </ProjectReference>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
   </ItemGroup>

@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <DeployRoot Condition="'$(DeployRoot)' == '' And $(Configuration.StartsWith('Debug'))">$(DebugDeployRoot)</DeployRoot>
+    <DeployRoot Condition="'$(DeployRoot)' == '' And '$(UserProfile)' != ''">$(UserProfile)\Documents\Revit-MCP</DeployRoot>
+    <DeployScope Condition="'$(DeployScope)' == ''">CurrentUser</DeployScope>
+    <DeployFiles Condition="'$(SkipAddinDeploy)' != 'true' And '$(DesignTimeBuild)' != 'true' And '$(CI)' != 'true' And '$(ContinuousIntegrationBuild)' != 'true'">true</DeployFiles>
+  </PropertyGroup>
+  <Target Name="ValidateDeployment">
+    <Error Condition="'$(DeployScope)' != 'CurrentUser'" Text="Revit MCP deploys to the current user's Documents folder. Only CurrentUser is supported." />
+    <Error Condition="!$([System.IO.Path]::IsPathRooted('$(DeployRoot)'))" Text="Set DeployRoot to an absolute directory." />
+  </Target>
+</Project>

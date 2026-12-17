@@ -9,7 +9,7 @@ namespace RevitMCP.Gateway;
 internal static class SessionToolsList
 {
     public static readonly ToolDefinition Sessions = ToolDefinition.Create("get_live_revit_sessions",
-        "Refresh the list of running Revit sessions. Call this first and use the returned sessionId.");
+        "Refresh the startup list of running Revit sessions. Use the chosen sessionId as revit_session.");
     public static readonly ToolDefinition Tools = ToolDefinition.Create("get_tools_list",
         "Inspect the selected Revit session's tools.", "revit_session");
 

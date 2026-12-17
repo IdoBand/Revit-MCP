@@ -7,13 +7,12 @@
     <Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
-  <Import Project="../Shared/DebugDeployment.props" />
-  <Target Name="DeployDebugGateway" AfterTargets="Build" Condition="'$(DeployDebugFiles)' == 'true'">
-    <Error Condition="'$(DebugDeployRoot)' == ''" Text="Cannot locate Documents. Set DebugDeployRoot to an absolute directory." />
-    <Message Importance="high" Text="Gateway to $(DebugDeployRoot)\gateway" />
+  <Import Project="../Shared/Deployment.props" />
+  <Target Name="DeployGateway" AfterTargets="Build" DependsOnTargets="ValidateDeployment" Condition="'$(DeployFiles)' == 'true'">
+    <Message Importance="high" Text="Gateway to $(DeployRoot)\gateway" />
     <ItemGroup>
       <GatewayPayload Include="$(TargetDir)**\*" />
     </ItemGroup>
-    <Copy SourceFiles="@(GatewayPayload)" DestinationFiles="@(GatewayPayload->'$(DebugDeployRoot)\gateway\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(GatewayPayload)" DestinationFiles="@(GatewayPayload->'$(DeployRoot)\gateway\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

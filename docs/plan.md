@@ -16,7 +16,7 @@ See [README.md](README.md) for build commands, client configuration, deployment 
 Revit-MCP/
 ├── RevitMCP.sln
 ├── Shared/
-│   ├── DebugDeployment.props
+│   ├── Deployment.props
 │   ├── Protocol.cs
 │   └── RevitSession.cs
 ├── RevitMCP.Gateway/
@@ -78,22 +78,12 @@ Use one SDK-style x64 WPF add-in project. Each solution configuration selects on
 - Read `RevitAPI.dll` and `RevitAPIUI.dll` from `Libs/<year>/` under the solution root. Both are compile-time references with `Private=false`. Check that both exist and match the selected year. Exclude both DLLs from deployment packages.
 - Isolate output and intermediate files by configuration and framework. Restore with the same configuration used for compilation. Verify .NET Framework 4.8 is installed on older hosts and test WebView2 across all three targets.
 
-### Manifest destinations
+### Per-user deployment
 
-Use the four-digit year as the folder name. Select the installation scope independently of Debug or Release. The 2027 change affects machine-wide registration only.
-
-| Scope | Revit years | Manifest directory |
-| --- | --- | --- |
-| Current user | 2019–2027 | `%APPDATA%\Autodesk\Revit\Addins\<year>\` |
-| All users | 2019–2026 | `%ProgramData%\Autodesk\Revit\Addins\<year>\` |
-| All users | 2027 | `%ProgramFiles%\Autodesk\Revit\Addins\2027\` |
-
-### Copy after a successful build
-
-1. Implement `DeployRevitAddin` in `RevitMCP/Build/DeployRevitAddin.targets` with MSBuild directory and copy tasks. Default local builds to current-user deployment. Allow explicit all-users installation with sufficient permissions. Skip deployment for design-time builds, CI and `-p:SkipAddinDeploy=true`.
-2. For current-user Debug builds, copy the add-in to `%USERPROFILE%\Documents\Revit-MCP\addins\<year>\` and the gateway to `%USERPROFILE%\Documents\Revit-MCP\gateway\`. Share the root through `Shared/DebugDeployment.props`. Preserve WebView2 files, web assets and dependencies. Exclude Autodesk API binaries.
-3. Write `RevitMCP.addin` in the year-specific Revit registration directory. Current-user Debug manifests use the absolute path to the DLL in Documents. Release and machine-wide builds keep the relative `RevitMCP\RevitMCP.dll` layout. The last deployment selects the active build for that year and scope.
-4. Log year, framework, scope and resolved paths. Report locked files or denied access as deployment failures. Never silently switch scope or year.
+1. Both Debug and Release solution builds copy the add-in to `%USERPROFILE%\Documents\Revit-MCP\addins\<year>\` and the shared gateway to `%USERPROFILE%\Documents\Revit-MCP\gateway\`. The future installer should use the same layout. Keep dependencies and web assets together and exclude Autodesk API binaries.
+2. Use `Shared/Deployment.props` for the common root and deployment conditions. Skip deployment for design-time builds, CI and `-p:SkipAddinDeploy=true`.
+3. Write only `RevitMCP.addin` to `%APPDATA%\Autodesk\Revit\Addins\<year>\`. Set its Assembly element to the absolute path of the deployed DLL. Reject machine-wide registration of per-user binaries.
+4. Report locked files or denied access as deployment failures.
 
 ## Gateway and session discovery
 
@@ -116,7 +106,7 @@ MCP client ── stdio ── RevitMCP.Gateway
 
 1. Handle initialization locally even when no sessions are running. Keep stdout for protocol traffic and send diagnostics to stderr.
 2. Check all ten loopback ports concurrently, including those after a gap. Allow 1.5 seconds per probe and reuse results for up to three seconds. Ignore unrelated services, malformed responses and mismatched ports. Route calls to the address that answered the probe.
-3. Each client begins by calling `get_live_revit_sessions` to refresh the session list. It can then inspect a specific session with `get_tools_list` before choosing a tool. Both discovery tools remain available when Revit is closed.
+3. On `initialize`, scan for live sessions and include their IDs, Revit versions, document titles and busy states in the gateway instructions. Clients can use those IDs immediately and refresh with `get_live_revit_sessions`. Both discovery tools remain available when Revit is closed.
 4. For MCP `tools/list`, merge the tool lists from reachable sessions by tool name. Flag differences in availability or input schemas across builds. Add required `revit_session` to the schemas presented to gateway clients. The add-in accepts only the tool’s own inputs.
 5. Resolve the selected session, strip `revit_session` from the tool arguments and forward only to that listener. On a lookup miss, rescan once. Return refreshed choices for missing, ambiguous or stale targets. Never silently switch sessions or replay a dispatched call after a timeout.
 6. Assign a fresh session ID whenever a listener starts. Send the expected session and document identity separately from tool inputs. The add-in checks both immediately before execution so a recycled port or document switch cannot redirect queued work.
@@ -212,7 +202,7 @@ Package Roslyn with the add-in for each framework. Keep the compiler out of the 
 ### Builds and installation
 
 - All 18 configurations build with the selected framework and matching Autodesk references. Each configuration has its own output directory.
-- Each year and installation scope produces a manifest that resolves to the deployed DLL. Verify both sides of the 2027 machine-wide path change.
+- Verify that Debug and Release register the deployed DLL for each year and share one gateway.
 - A clean installation loads the ribbon, WebView2 assets and Roslyn dependencies on each supported Revit version. The gateway launches over stdio without a fixed port argument.
 - The installation guide covers setup, client configuration, diagnostics and removal.
 

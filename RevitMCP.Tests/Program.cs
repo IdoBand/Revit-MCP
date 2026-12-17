@@ -36,6 +36,17 @@ try
     }
     var init = await Request("initialize", new { protocolVersion = "2025-06-18" });
     Check((string)init["result"]["serverInfo"]["name"] == "revit-mcp-gateway", "initialize");
+    Check(((string)init["result"]["instructions"]).Contains("No live Revit sessions"), "empty startup snapshot");
+    async Task<JArray> RestartGateway()
+    {
+        child.StandardInput.Close();
+        Check(child.WaitForExit(5000), "gateway stopped before restart");
+        child.Start();
+        var reply = await Request("initialize", new { protocolVersion = "2025-06-18" });
+        await child.StandardInput.WriteLineAsync(Protocol.Json(new { jsonrpc = "2.0", method = "notifications/initialized" }));
+        var instructions = (string)reply["result"]["instructions"];
+        return JArray.Parse(instructions.Split('\n').Last());
+    }
     await child.StandardInput.WriteLineAsync(Protocol.Json(new { jsonrpc = "2.0", method = "notifications/initialized" }));
     Check((await Request("ping", new { }))["result"] != null, "notification and ping");
     await child.StandardInput.WriteLineAsync("{");
@@ -71,8 +82,17 @@ try
     Check((string)JObject.Parse(notice)["method"] == "notifications/tools/list_changed", "late arrival notification");
     Check(list["sessions"].Any(s => (string)s["sessionId"] == a.SessionId) &&
         list["sessions"].Any(s => (string)s["sessionId"] == b.SessionId), "two sessions: " + list["sessions"].Count());
+    var startup = await RestartGateway();
+    Check(startup.Count == 2 && (string)startup[0]["sessionId"] == a.SessionId &&
+        (string)startup[0]["revitVersion"] == "2027" && (string)startup[0]["documentTitle"] == "A" &&
+        !(bool)startup[0]["busy"] && startup[0]["documentPath"] == null &&
+        (string)startup[1]["sessionId"] == b.SessionId, "handshake includes both sessions without file paths");
+    Check((string)(await Call("status", new { revit_session = a.SessionId }))["documentTitle"] == "A",
+        "startup session usable before tools/list or refresh");
     var tools = (await Request("tools/list", new { }))["result"]["tools"];
-    Check(tools.Count() == 4, "merged tools");
+    Check(tools.Count() == 4 && tools.Any(t => (string)t["name"] == "run_code"),
+        "merged tools after handshake");
+    Check((await Call("get_live_revit_sessions", new { }))["sessions"].Count() == 2, "both sessions found after restart");
     var selected = new { revit_session = a.SessionId };
     Check((await Call("get_tools_list", selected))["tools"].Count() == 2, "two server tools");
     Check((string)(await Call("status", new { revit_session = b.SessionId }))["documentTitle"] == "B", "routing");
@@ -113,9 +133,12 @@ try
     Check((await Call("status", selected))["documentTitle"].Type == JTokenType.Null, "status without a document");
     Check((await Run("return 1;"))["error"] != null, "reject missing document");
     b.Dispose();
-    using var replacement = new McpServer(dispatcher.Tools);
-    Check(b.Port == replacement.Port && (await Call("status", new { revit_session = b.SessionId }))["error"] != null,
-        "reject recycled port");
+    using (var replacement = new McpServer(dispatcher.Tools))
+        Check(b.Port == replacement.Port && (await Call("status", new { revit_session = b.SessionId }))["error"] != null,
+            "reject recycled port");
+    var single = await RestartGateway();
+    Check(single.Count == 1 && (string)single[0]["sessionId"] == a.SessionId &&
+        single[0]["documentTitle"].Type == JTokenType.Null, "one idle session at startup");
 }
 catch (Exception e)
 {
