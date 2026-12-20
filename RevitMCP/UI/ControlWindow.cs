@@ -37,7 +37,23 @@ internal sealed class ControlWindow : Window
                 core.Settings.AreDevToolsEnabled = false;
                 core.Settings.AreHostObjectsAllowed = false;
                 core.NavigationStarting += (_, e) => e.Cancel = e.Uri != page;
-                core.NewWindowRequested += (_, e) => e.Handled = true;
+                core.NewWindowRequested += (_, e) =>
+                {
+                    e.Handled = true;
+                    const string repository = "https://github.com/IdoBand/Revit-MCP";
+                    if (closed || !e.IsUserInitiated || core.Source != page || e.Uri != repository) return;
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(repository)
+                        {
+                            UseShellExecute = true
+                        });
+                    }
+                    catch (System.ComponentModel.Win32Exception)
+                    {
+                        MessageBox.Show(this, "Open this link in your browser: " + repository, Title);
+                    }
+                };
                 core.WebMessageReceived += (_, e) =>
                 {
                     if (closed || e.Source != page) return;

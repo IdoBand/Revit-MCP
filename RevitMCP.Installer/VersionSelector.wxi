@@ -5,6 +5,7 @@
     <Property Id="YEAR$(var.Year)" Value="1" />
   <?endforeach?>
 
+  <Binary Id="GitHubIcon" SourceFile="github.ico" />
   <UI>
     <!-- Override the standard wizard's navigation for both install and change. -->
     <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="YearsDlg"
@@ -48,6 +49,10 @@
       <Control Id="GatewayNote" Type="Text" X="25" Y="201" Width="325" Height="24"
                Text="All selected versions share one MCP Gateway." />
       <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+      <Control Id="GitHubIcon" Type="Icon" X="15" Y="247" Width="10" Height="10"
+               IconSize="16" FixedSize="yes" Text="GitHubIcon" />
+      <Control Id="Repository" Type="Hyperlink" X="29" Y="246" Width="141" Height="14"
+               Text='&lt;a href="https://github.com/IdoBand/Revit-MCP"&gt;created by Ido Band&lt;/a&gt;' />
       <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Back">
         <Publish Event="NewDialog" Value="WelcomeDlg" Condition="NOT Installed" />
         <Publish Event="NewDialog" Value="MaintenanceTypeDlg" Condition="Installed" />

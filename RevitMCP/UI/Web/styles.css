@@ -15,7 +15,7 @@ main { max-width: 520px; margin: auto; }
 .hero {
   position: relative;
   isolation: isolate;
-  padding: 24px 26px 26px;
+  padding: 20px 26px;
   background: radial-gradient(ellipse at 80% 60%, #194934, transparent 60%),
               linear-gradient(120deg,var(--base),var(--primary));
 }
@@ -55,7 +55,9 @@ button:hover { background: #ffffff18; }
 .stop, [data-state="running"] .play, [data-state="busy"] #action svg { display: none; }
 [data-state="running"] .stop { display: block; }
 button:disabled { cursor: wait; }
-footer { padding: 19px 26px; border-top: 1px solid var(--line); justify-content: space-between; gap: 12px; position: relative; }
+footer { padding: 13px 26px 10px; border-top: 1px solid var(--line); justify-content: space-between; gap: 12px; position: relative; }
+.credit { display: flex; width: fit-content; margin: 0 auto; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+.credit:hover, .credit:focus-visible { color: var(--mint); }
 footer > div:first-child { flex: 1; min-width: 0; }
 label { color: var(--muted); font-size: 12px; font-weight: 500; }
 input { display: block; padding: 0; margin-top: 5px; background: none; width: 100%; color: inherit; font: 14px/20px Consolas, monospace; border: 0; }
