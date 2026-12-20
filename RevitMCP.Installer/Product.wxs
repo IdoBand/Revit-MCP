@@ -1,0 +1,50 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="Revit MCP" Manufacturer="Revit MCP" Version="$(var.BuildVersion)"
+           UpgradeCode="9D89D8BF-B28F-4DA7-AB07-6D8764852D71" Scope="perUser" Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="This installer is older than your installed copy of Revit MCP. Use the latest installer to continue." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <?include VersionSelector.wxi ?>
+
+    <StandardDirectory Id="PersonalFolder">
+      <Directory Id="InstallDir" Name="Revit-MCP">
+        <Directory Id="GatewayDir" Name="gateway" />
+        <Directory Id="AddinsDir" Name="addins" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="AppDataFolder">
+      <Directory Id="AutodeskDir" Name="Autodesk">
+        <Directory Id="RevitDir" Name="Revit">
+          <Directory Id="RegistrationDir" Name="Addins" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Gateway" Title="MCP Gateway" Display="hidden" AllowAbsent="no">
+      <ComponentGroupRef Id="GatewayFiles" />
+    </Feature>
+
+    <?foreach Year in 2019;2020;2021;2022;2023;2024;2025;2026;2027 ?>
+      <DirectoryRef Id="AddinsDir">
+        <Directory Id="Payload$(var.Year)" Name="$(var.Year)" />
+      </DirectoryRef>
+      <DirectoryRef Id="RegistrationDir">
+        <Directory Id="Registration$(var.Year)" Name="$(var.Year)" />
+      </DirectoryRef>
+      <Feature Id="Revit$(var.Year)" Title="Revit $(var.Year)" Level="1"
+               Description="Install the Revit MCP add-in for Autodesk Revit $(var.Year).">
+        <ComponentGroupRef Id="Files$(var.Year)" />
+        <Component Guid="C8A5CFB2-980C-4318-A2EC-A9463B91$(var.Year)" Id="Manifest$(var.Year)" Directory="Registration$(var.Year)">
+          <File Id="Addin$(var.Year)" Source="$(var.Root)\RevitMCP\RevitMCP.addin" />
+          <RegistryValue Root="HKCU" Key="Software\Revit MCP\Installer" Name="Manifest$(var.Year)" Type="integer" Value="1" KeyPath="yes" />
+          <RemoveFolder Id="CleanRegistration$(var.Year)" On="uninstall" />
+          <util:XmlFile Id="Assembly$(var.Year)" File="[#Addin$(var.Year)]" Action="setValue"
+                        ElementPath="/RevitAddIns/AddIn/Assembly" Value="[Payload$(var.Year)]RevitMCP.dll" />
+        </Component>
+      </Feature>
+    <?endforeach?>
+  </Package>
+</Wix>

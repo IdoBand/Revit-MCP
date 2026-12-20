@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>RevitMCP-$(Version)</OutputName>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <DefineConstants>BuildVersion=$(Version);Root=$(MSBuildProjectDirectory)\..</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+  <PropertyGroup>
+    <!-- This package is exclusively per-user. -->
+    <SuppressIces>ICE91</SuppressIces>
+  </PropertyGroup>
+  <Target Name="CollectPayload" BeforeTargets="CoreCompile">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\CollectPayload.ps1&quot; -Output &quot;$(IntermediateOutputPath)Payload.wxs&quot; -PayloadRoot &quot;$(PayloadRoot)&quot; -ExpectedVersion &quot;$(Version)&quot;" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)Payload.wxs" />
+    </ItemGroup>
+  </Target>
+</Project>

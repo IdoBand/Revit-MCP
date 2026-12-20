@@ -50,6 +50,8 @@ internal sealed class RpcError : Exception
 
 internal static class Protocol
 {
+    public static readonly string ProductVersion = typeof(Protocol).Assembly.GetName().Version.ToString(3);
+
     private static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
     {
         ContractResolver = new CamelCasePropertyNamesContractResolver(),
@@ -72,7 +74,7 @@ internal static class Protocol
             protocolVersion = version is "2024-11-05" or "2025-03-26" or "2025-06-18" or "2025-11-25"
                 ? version : "2025-11-25",
             capabilities = new { tools = new { listChanged } },
-            serverInfo = new { name, version = "1.0.0" },
+            serverInfo = new { name, version = ProductVersion },
             instructions = instructions ?? "Select a live Revit session before running tools. Only run trusted C#."
         };
     }

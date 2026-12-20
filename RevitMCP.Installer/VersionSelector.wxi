@@ -1,0 +1,68 @@
+<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <?define Years = "2019;2020;2021;2022;2023;2024;2025;2026;2027" ?>
+  <?define Selected = "YEAR2019 OR YEAR2020 OR YEAR2021 OR YEAR2022 OR YEAR2023 OR YEAR2024 OR YEAR2025 OR YEAR2026 OR YEAR2027" ?>
+  <?foreach Year in $(var.Years) ?>
+    <Property Id="YEAR$(var.Year)" Value="1" />
+  <?endforeach?>
+
+  <UI>
+    <!-- Override the standard wizard's navigation for both install and change. -->
+    <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="YearsDlg"
+             Order="100" Condition="NOT Installed" />
+    <?foreach Year in $(var.Years) ?>
+      <Publish Dialog="MaintenanceTypeDlg" Control="ChangeButton" Property="YEAR$(var.Year)"
+               Value="1" Order="2" Condition="!Revit$(var.Year) = 3" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="ChangeButton" Property="YEAR$(var.Year)"
+               Value="{}" Order="3" Condition="!Revit$(var.Year) &lt;&gt; 3" />
+    <?endforeach?>
+    <Publish Dialog="MaintenanceTypeDlg" Control="ChangeButton" Event="NewDialog" Value="YearsDlg" Order="100" />
+    <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="YearsDlg"
+             Order="100" Condition="NOT Installed OR (WixUI_InstallMode = &quot;Change&quot; AND NOT PATCH)" />
+
+    <TextStyle Id="YearsHeading" FaceName="Segoe UI" Size="14" Bold="yes" Red="27" Green="53" Blue="83" />
+    <TextStyle Id="YearsLabel" FaceName="Segoe UI" Size="10" />
+    <Dialog Id="YearsDlg" Width="370" Height="270" Title="[ProductName] Setup">
+      <Control Id="Heading" Type="Text" X="24" Y="16" Width="325" Height="22"
+               Text="{\YearsHeading}Choose Revit versions" />
+      <Control Id="Prompt" Type="Text" X="25" Y="44" Width="325" Height="22"
+               Text="Select one or more versions to use with Revit MCP." />
+      <Control Id="TopLine" Type="Line" X="24" Y="67" Width="322" Height="0" />
+      <Control Id="Check2019" Type="CheckBox" X="26" Y="83" Width="96" Height="20"
+               Property="YEAR2019" CheckBoxValue="1" Text="{\YearsLabel}Revit 2019" />
+      <Control Id="Check2020" Type="CheckBox" X="138" Y="83" Width="96" Height="20"
+               Property="YEAR2020" CheckBoxValue="1" Text="{\YearsLabel}Revit 2020" />
+      <Control Id="Check2021" Type="CheckBox" X="250" Y="83" Width="96" Height="20"
+               Property="YEAR2021" CheckBoxValue="1" Text="{\YearsLabel}Revit 2021" />
+      <Control Id="Check2022" Type="CheckBox" X="26" Y="117" Width="96" Height="20"
+               Property="YEAR2022" CheckBoxValue="1" Text="{\YearsLabel}Revit 2022" />
+      <Control Id="Check2023" Type="CheckBox" X="138" Y="117" Width="96" Height="20"
+               Property="YEAR2023" CheckBoxValue="1" Text="{\YearsLabel}Revit 2023" />
+      <Control Id="Check2024" Type="CheckBox" X="250" Y="117" Width="96" Height="20"
+               Property="YEAR2024" CheckBoxValue="1" Text="{\YearsLabel}Revit 2024" />
+      <Control Id="Check2025" Type="CheckBox" X="26" Y="151" Width="96" Height="20"
+               Property="YEAR2025" CheckBoxValue="1" Text="{\YearsLabel}Revit 2025" />
+      <Control Id="Check2026" Type="CheckBox" X="138" Y="151" Width="96" Height="20"
+               Property="YEAR2026" CheckBoxValue="1" Text="{\YearsLabel}Revit 2026" />
+      <Control Id="Check2027" Type="CheckBox" X="250" Y="151" Width="96" Height="20"
+               Property="YEAR2027" CheckBoxValue="1" Text="{\YearsLabel}Revit 2027" />
+      <Control Id="GatewayNote" Type="Text" X="25" Y="201" Width="325" Height="24"
+               Text="All selected versions share one MCP Gateway." />
+      <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+      <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Back">
+        <Publish Event="NewDialog" Value="WelcomeDlg" Condition="NOT Installed" />
+        <Publish Event="NewDialog" Value="MaintenanceTypeDlg" Condition="Installed" />
+      </Control>
+      <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Next" Default="yes"
+               EnableCondition="$(var.Selected)" DisableCondition="NOT ($(var.Selected))">
+        <?foreach Year in $(var.Years) ?>
+          <Publish Event="AddLocal" Value="Revit$(var.Year)" Condition="YEAR$(var.Year)" />
+          <Publish Event="Remove" Value="Revit$(var.Year)" Condition="NOT YEAR$(var.Year)" />
+        <?endforeach?>
+        <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="100" Condition="$(var.Selected)" />
+      </Control>
+      <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Cancel" Cancel="yes">
+        <Publish Event="SpawnDialog" Value="CancelDlg" />
+      </Control>
+    </Dialog>
+  </UI>
+</Include>

@@ -36,6 +36,8 @@ try
     }
     var init = await Request("initialize", new { protocolVersion = "2025-06-18" });
     Check((string)init["result"]["serverInfo"]["name"] == "revit-mcp-gateway", "initialize");
+    var releaseVersion = typeof(Program).Assembly.GetName().Version.ToString(3);
+    Check((string)init["result"]["serverInfo"]["version"] == releaseVersion, "gateway release version");
     Check(((string)init["result"]["instructions"]).Contains("No live Revit sessions"), "empty startup snapshot");
     async Task<JArray> RestartGateway()
     {
@@ -57,6 +59,7 @@ try
     var app = new UIApplication { Document = new Document { Title = "A" } };
     using var dispatcher = new RevitDispatcher(app);
     using var a = new McpServer(dispatcher.Tools);
+    Check(dispatcher.Tools.Snapshot(a).AddinVersion == releaseVersion, "add-in release version");
     using var b = new McpServer(new ToolsList(() => new RevitSession { DocumentTitle = "B", DocumentId = "b" },
         (_, _, _) => throw new Exception("Wrong session")));
     Check(a.Port == 5501 && a.Port < b.Port && b.Port < 5510, "skip unrelated listener");

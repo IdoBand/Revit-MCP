@@ -16,6 +16,7 @@ In this demo, Claude creates floor plans for all 12 levels and applies the same 
 ### If you just want to install and run
 
 - **Autodesk Revit** - versions 2019–2027 on 64-bit Windows.
+- **.NET 10 Runtime (x64)** for the shared gateway.
 
 ### If you want to build it yourself
 
@@ -33,7 +34,9 @@ For the add-in, install the development pack that matches your Revit version.
 
 ## Install
 
-Local builds and manual installations use the same folders. The gateway is shared by all Revit versions.
+Close Revit and stop any running gateway. Run `RevitMCP-<version>.msi` under your Windows account. On **Choose Revit versions**, uncheck the years you don't use. All years are checked by default. Keep at least one selected. The installer registers each selected add-in and installs one shared gateway.
+
+The MSI uses your Windows Documents folder, which may be redirected. The default layout matches local builds.
 
 ```text
 %USERPROFILE%\Documents\Revit-MCP\
@@ -42,6 +45,20 @@ Local builds and manual installations use the same folders. The gateway is share
 ```
 
 Only the registration file goes in `%APPDATA%\Autodesk\Revit\Addins\<year>\RevitMCP.addin`.
+
+### Build the MSI
+
+Provide both API assemblies for every year from 2019 through 2027 and install the development packs above. From the repository root on Windows, run
+
+```powershell
+.\RevitMCP.Installer\Build.ps1
+```
+
+The script restores WiX 5 from NuGet, builds all Release payloads without deploying them, and writes `RevitMCP.Installer\bin\Release\RevitMCP-<version>.msi`.
+
+For each release, increase the three-part `<Version>` in [Directory.Build.props](Directory.Build.props). The MSI, gateway, and all Revit add-ins use that value. For a one-off build, pass `-BuildVersion` to the script to override it for all three.
+
+For Visual Studio 2026 with WiX project support, open `RevitMCP.Installer\RevitMCP.Installer.slnx`. Building that solution directly packages existing Release outputs from the gateway and all nine add-in configurations. Use the script for a fresh release build.
 
 ### Connect your AI agent
 
@@ -73,4 +90,4 @@ Your agent can use `get_live_revit_sessions` to find the new session. You don't 
 
 If discovery is empty, confirm the server shows Online and the client runs under the same Windows account. If all ten ports are occupied, free a port and retry. If the client cached only the two gateway tools, call `get_live_revit_sessions` and refresh its tool list. A DLL copy failure usually requires closing the matching Revit process.
 
-To uninstall, close Revit and stop the gateway. Remove the selected year's `RevitMCP.addin` registration file and its `Documents\Revit-MCP\addins\<year>` folder. Remove the shared `gateway` folder and the MCP client entry only after uninstalling the last Revit version.
+To uninstall, close Revit and stop the gateway. For MSI installations, use **Windows Settings → Apps → Installed apps → Revit MCP**. For manual installations, remove the selected year's `RevitMCP.addin` registration file and its `Documents\Revit-MCP\addins\<year>` folder. Remove the shared `gateway` folder and the MCP client entry only after uninstalling the last Revit version.

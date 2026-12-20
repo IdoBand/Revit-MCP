@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Use a three-part numeric version for Windows Installer upgrades. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

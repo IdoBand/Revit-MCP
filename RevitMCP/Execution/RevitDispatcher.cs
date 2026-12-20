@@ -28,7 +28,7 @@ internal sealed class RevitDispatcher : IExternalEventHandler, IDisposable
         snapshot = new RevitSession
         {
             RevitVersion = app.Application.VersionNumber, Pid = pid,
-            AddinVersion = typeof(App).Assembly.GetName().Version.ToString(),
+            AddinVersion = Protocol.ProductVersion,
             DocumentTitle = doc?.Title, DocumentPath = doc?.PathName,
             DocumentId = doc?.GetHashCode().ToString("X8"), Timestamp = DateTime.UtcNow
         };
